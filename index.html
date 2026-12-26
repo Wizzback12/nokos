@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOKOS — Nomor Virtual Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#050a16;
+    --line:rgba(96,165,250,.18);
+    --accent:#3b82f6;
+    --accent2:#38bdf8;
+    --text:#e6eefc;
+    --muted:#8aa0c0;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;
+    overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  /* Background biru elegan */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 520px at 12% -12%, rgba(37,99,235,.42), transparent 60%),
+      radial-gradient(720px 500px at 92% 6%, rgba(56,189,248,.20), transparent 62%),
+      radial-gradient(820px 620px at 50% 115%, rgba(37,99,235,.26), transparent 62%);
+  }
+  body::after{
+    content:'';position:fixed;inset:0;z-index:-1;
+    background-image:
+      linear-gradient(rgba(96,165,250,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,.055) 1px, transparent 1px);
+    background-size:52px 52px;
+    -webkit-mask-image:radial-gradient(circle at 50% 0%, #000 18%, transparent 72%);
+    mask-image:radial-gradient(circle at 50% 0%, #000 18%, transparent 72%);
+  }
+  button,input{font-family:inherit}
+  .hidden{display:none!important}
+  a{color:var(--accent2);text-decoration:none}
+
+  /* ---------- AUTH ---------- */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .auth-card{
+    width:100%;max-width:420px;padding:34px 28px;
+    background:linear-gradient(160deg, rgba(17,25,45,.92), rgba(9,14,27,.95));
+    border:1px solid var(--line);border-radius:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(18px);
+    animation:pop .35s cubic-bezier(.2,.9,.3,1.25);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#2563eb,#38bdf8);
+    font-weight:700;font-size:18px;color:#fff;
+    box-shadow:0 8px 24px rgba(37,99,235,.55);
+  }
+  .brand h1{font-size:20px;font-weight:600;letter-spacing:.4px}
+  .brand h1 span{color:var(--accent2)}
+  .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0 24px}
+  .tabs{display:flex;gap:6px;padding:5px;border-radius:14px;margin-bottom:20px;background:rgba(96,165,250,.07)}
+  .tab{
+    flex:1;padding:10px;border:0;border-radius:10px;cursor:pointer;
+    background:transparent;color:var(--muted);font-size:14px;font-weight:500;transition:.2s;
+  }
+  .tab.active{
+    background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;
+    box-shadow:0 6px 18px rgba(37,99,235,.45);
+  }
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:7px}
+  .input{
+    width:100%;padding:13px 15px;border-radius:12px;font-size:14px;outline:none;
+    background:rgba(255,255,255,.04);border:1px solid rgba(96,165,250,.16);
+    color:var(--text);transition:.2s;
+  }
+  .input::placeholder{color:#5b6b86}
+  .input:focus{border-color:var(--accent);background:rgba(59,130,246,.09);box-shadow:0 0 0 3px rgba(59,130,246,.16)}
+  .btn{
+    width:100%;padding:13px;border:0;border-radius:12px;cursor:pointer;
+    font-size:14.5px;font-weight:600;color:#fff;transition:.2s;
+    background:linear-gradient(135deg,#2563eb,#38bdf8);
+    box-shadow:0 10px 26px rgba(37,99,235,.38);
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(37,99,235,.52)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{
+    background:rgba(96,165,250,.1);border:1px solid var(--line);
+    color:var(--text);box-shadow:none;
+  }
+  .btn.ghost:hover{background:rgba(96,165,250,.2)}
+  .msg{display:none;font-size:12.5px;padding:10px 12px;border-radius:10px;margin-bottom:14px}
+  .msg.err{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fca5a5}
+  .msg.ok{display:block;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#6ee7b7}
+
+  /* ---------- APP ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{
+    position:sticky;top:0;z-index:50;
+    background:rgba(5,10,22,.72);backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;padding:14px 0;flex-wrap:wrap;
+  }
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .user-chip{display:flex;align-items:center;gap:10px}
+  .avatar{
+    width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#2563eb,#38bdf8);font-weight:700;font-size:14px;
+  }
+  .uname{font-size:13.5px;font-weight:600;line-height:1.15}
+  .urole{font-size:10.5px;color:var(--accent2);letter-spacing:.8px;font-weight:500}
+  .btn-sm{width:auto;padding:9px 13px;font-size:12.5px}
+
+  .hero{padding:56px 0 26px;text-align:center}
+  .hero h2{font-size:clamp(26px,5.4vw,42px);font-weight:700;line-height:1.22;margin-bottom:12px}
+  .hero h2 span{
+    background:linear-gradient(135deg,#60a5fa,#38bdf8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{color:var(--muted);font-size:14.5px;max-width:560px;margin:0 auto;line-height:1.7}
+  .badge-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .pill{
+    padding:7px 14px;border-radius:999px;font-size:12px;
+    border:1px solid var(--line);background:rgba(96,165,250,.07);color:#a8c4e8;
+  }
+
+  .sec-title{display:flex;align-items:center;gap:12px;margin:36px 0 16px}
+  .sec-title h3{font-size:16px;font-weight:600;white-space:nowrap}
+  .sec-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .country-card{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:20px 12px;border-radius:16px;cursor:pointer;color:var(--text);
+    background:linear-gradient(160deg, rgba(23,34,58,.88), rgba(11,17,32,.92));
+    border:1px solid var(--line);transition:.22s;
+  }
+  .country-card:hover{
+    transform:translateY(-4px);border-color:rgba(96,165,250,.55);
+    box-shadow:0 16px 34px rgba(37,99,235,.28);
+  }
+  .flag{font-size:30px;line-height:1}
+  .cname{font-size:13.5px;font-weight:500}
+  .stock{font-size:11px;color:var(--muted)}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .step{
+    padding:20px;border-radius:16px;
+    background:rgba(23,34,58,.62);border:1px solid var(--line);
+  }
+  .step .n{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#2563eb,#38bdf8);
+    font-size:13px;font-weight:700;margin-bottom:10px;
+  }
+  .step h4{font-size:14px;margin-bottom:5px;font-weight:600}
+  .step p{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  .user-list{display:grid;gap:8px}
+  .user-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 15px;border-radius:12px;font-size:13px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);
+  }
+
+  footer{margin-top:64px;padding:28px 0;border-top:1px solid var(--line);text-align:center}
+  footer p{font-size:12.5px;color:var(--muted);line-height:1.9}
+
+  /* ---------- MODAL ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(3,7,15,.72);backdrop-filter:blur(6px);
+  }
+  .modal.open{display:flex;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  .modal-card{
+    width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:24px;
+    background:linear-gradient(160deg, rgba(17,25,45,.98), rgba(9,14,27,.99));
+    border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 30px 80px rgba(0,0,0,.65);
+    animation:pop .28s cubic-bezier(.2,.9,.3,1.25);
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .close{
+    width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);
+  }
+  .close:hover{color:#fff;background:rgba(255,255,255,.12)}
+
+  .pkgs{display:grid;gap:10px;margin-bottom:18px}
+  .pkg{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px;border-radius:14px;cursor:pointer;transition:.18s;
+    background:rgba(255,255,255,.03);border:1px solid rgba(96,165,250,.14);
+  }
+  .pkg:hover{border-color:rgba(96,165,250,.5)}
+  .pkg.sel{
+    border-color:var(--accent);background:rgba(59,130,246,.14);
+    box-shadow:0 0 0 3px rgba(59,130,246,.14);
+  }
+  .pkg-name{font-size:14px;font-weight:600}
+  .pkg-note{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .pkg-price{font-size:15px;font-weight:700;color:#7dd3fc;white-space:nowrap}
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;z-index:200;
+    transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    padding:12px 20px;border-radius:12px;font-size:13.5px;
+    background:rgba(17,25,45,.97);border:1px solid var(--line);
+    box-shadow:0 14px 40px rgba(0,0,0,.55);transition:.3s;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:620px){
+    .auth-card{padding:28px 22px}
+    .hero{padding:38px 0 20px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+    .btn-sm{padding:8px 11px;font-size:12px}
+    .top-inner{padding:12px 0}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo">N</div>
+      <h1>NOKOS<span>.</span></h1>
+    </div>
+    <p class="sub">Nomor virtual premium — Indonesia, Malaysia, Togo, dan negara lainnya.</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" type="button">Masuk</button>
+      <button class="tab" id="tabRegister" type="button">Daftar</button>
+    </div>
+
+    <div class="msg" id="authMsg"></div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label>Username</label>
+        <input class="input" id="loginUser" placeholder="Masukkan username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input class="input" id="loginPass" type="password" placeholder="Masukkan password" />
+      </div>
+      <button class="btn" type="submit">Masuk</button>
+    </form>
+
+    <form id="registerForm" class="hidden" autocomplete="off">
+      <div class="field">
+        <label>Username</label>
+        <input class="input" id="regUser" placeholder="min. 3 karakter (huruf/angka/_)" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input class="input" id="regPass" type="password" placeholder="min. 6 karakter" />
+      </div>
+      <div class="field">
+        <label>Konfirmasi Password</label>
+        <input class="input" id="regPass2" type="password" placeholder="ulangi password" />
+      </div>
+      <button class="btn" type="submit">Buat Akun</button>
+    </form>
+
+    <p class="sub" style="margin:20px 0 0;text-align:center;font-size:12px">
+      Butuh bantuan? <a href="https://wa.me/6282170799388" target="_blank">Chat Admin</a>
+    </p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="mainView" class="hidden">
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <div class="logo" style="width:38px;height:38px;border-radius:12px;font-size:16px">N</div>
+        <h1 style="font-size:17px">NOKOS<span>.</span></h1>
+      </div>
+      <div class="top-actions">
+        <div class="user-chip">
+          <div class="avatar" id="avatar">G</div>
+          <div>
+            <div class="uname" id="uname">Gabriel</div>
+            <div class="urole" id="urole">DEVELOPER</div>
+          </div>
+        </div>
+        <button class="btn ghost btn-sm" id="btnPw" type="button">Ganti Password</button>
+        <button class="btn ghost btn-sm" id="btnLogout" type="button">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h2>Nomor Virtual <span>Premium</span><br>Harga Terjangkau</h2>
+      <p>Pilih negara, pilih paket, lalu order langsung. Proses cepat dan aman via WhatsApp.</p>
+      <div class="badge-row">
+        <span class="pill">⚡ Proses Cepat</span>
+        <span class="pill">🔒 Aman &amp; Terpercaya</span>
+        <span class="pill">🌍 Banyak Negara</span>
+      </div>
+    </section>
+
+    <div class="sec-title"><h3>Pilih Negara</h3><div class="line"></div></div>
+    <div class="grid" id="countryGrid"></div>
+
+    <div class="sec-title"><h3>Cara Order</h3><div class="line"></div></div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h4>Pilih Negara</h4>
+        <p>Klik negara yang kamu butuhkan untuk membuka daftar paket.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h4>Pilih Paket</h4>
+        <p>Tentukan durasi: 1 hari, 3 minggu, 30 hari, atau permanen.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h4>Order via WhatsApp</h4>
+        <p>Klik tombol order, pesan otomatis terkirim ke admin.</p>
+      </div>
+    </div>
+
+    <div id="devPanel" class="hidden">
+      <div class="sec-title"><h3>Panel Developer</h3><div class="line"></div></div>
+      <div class="user-list" id="userList"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2025 NOKOS. Semua hak dilindungi.</p>
+      <p>Admin: <a href="https://wa.me/6282170799388" target="_blank">+62 821-7079-9388</a></p>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= MODAL ORDER ================= -->
+<div class="modal" id="orderModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span id="mFlag" style="font-size:26px">🇮🇩</span>
+        <div>
+          <div style="font-size:15px;font-weight:600" id="mName">Indonesia</div>
+          <div style="font-size:11.5px;color:var(--muted)" id="mStock">Stok tersedia</div>
+        </div>
+      </div>
+      <button class="close" data-close="orderModal" type="button">✕</button>
+    </div>
+
+    <div class="pkgs" id="pkgList"></div>
+
+    <button class="btn" id="btnOrder" type="button">Order via WhatsApp</button>
+    <p style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:12px">
+      Atau hubungi langsung: +62 821-7079-9388
+    </p>
+  </div>
+</div>
+
+<!-- ================= MODAL PASSWORD ================= -->
+<div class="modal" id="pwModal">
+  <div class="modal-card" style="max-width:400px">
+    <div class="modal-head">
+      <h3 style="font-size:16px;font-weight:600">Ganti Password</h3>
+      <button class="close" data-close="pwModal" type="button">✕</button>
+    </div>
+
+    <div class="msg" id="pwMsg"></div>
+
+    <form id="pwForm" autocomplete="off">
+      <div class="field">
+        <label>Password Lama</label>
+        <input class="input" id="pwOld" type="password" placeholder="password saat ini" />
+      </div>
+      <div class="field">
+        <label>Password Baru</label>
+        <input class="input" id="pwNew" type="password" placeholder="min. 6 karakter" />
+      </div>
+      <div class="field">
+        <label>Konfirmasi Password Baru</label>
+        <input class="input" id="pwNew2" type="password" placeholder="ulangi password baru" />
+      </div>
+      <button class="btn" type="submit">Simpan Password</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================== KONFIGURASI ================== */
+const WA_NUMBER = '6282170799388';
+const LS_USERS   = 'nokos_users_v1';
+const LS_SESSION = 'nokos_session_v1';
+
+const PACKAGES = [
+  { id:'d1',   name:'1 Hari',   price:2000,  note:'Cocok untuk verifikasi cepat' },
+  { id:'d21',  name:'3 Minggu', price:8000,  note:'Hemat untuk jangka menengah' },
+  { id:'d30',  name:'30 Hari',  price:15000, note:'Paling populer' },
+  { id:'perm', name:'Permanen', price:25000, note:'Sekali beli, aman selamanya' }
+];
+
+const COUNTRIES = [
+  { id:'id', name:'Indonesia',  flag:'🇮🇩', stock:14 },
+  { id:'my', name:'Malaysia',   flag:'🇲🇾', stock:9  },
+  { id:'tg', name:'Togo',       flag:'🇹🇬', stock:7  },
+  { id:'ph', name:'Filipina',   flag:'🇵🇭', stock:11 },
+  { id:'vn', name:'Vietnam',    flag:'🇻🇳', stock:6  },
+  { id:'kh', name:'Kamboja',    flag:'🇰🇭', stock:8  },
+  { id:'mm', name:'Myanmar',    flag:'🇲🇲', stock:5  },
+  { id:'bd', name:'Bangladesh', flag:'🇧🇩', stock:12 },
+  { id:'ng', name:'Nigeria',    flag:'🇳🇬', stock:4  },
+  { id:'pk', name:'Pakistan',   flag:'🇵🇰', stock:10 }
+];
+
+/* ================== UTIL ================== */
+function hash(str){
+  let h = 5381;
+  for (let i = 0; i < str.length; i++){
+    h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(16);
+}
+const getUsers  = () => { try { return JSON.parse(localStorage.getItem(LS_USERS)) || {}; } catch(e){ return {}; } };
+const saveUsers = (u) => localStorage.setItem(LS_USERS, JSON.stringify(u));
+const rupiah    = (n) => 'Rp' + n.toLocaleString('id-ID');
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function setMsg(id, text, type){
+  const el = document.getElementById(id);
+  if (!text){ el.className = 'msg'; el.textContent = ''; return; }
+  el.className = 'msg ' + (type || 'err');
+  el.textContent = text;
+}
+
+/* ================== SEED AKUN DEVELOPER ================== */
+function seed(){
+  const users = getUsers();
+  if (!users.gabriel){
+    users.gabriel = {
+      pw: hash('123456'),
+      display: 'Gabriel',
+      role: 'developer',
+      joined: Date.now()
+    };
+    saveUsers(users);
+  }
+}
+
+/* ================== STATE ================== */
+let currentUser = null;
+let selectedCountry = null;
+let selectedPkg = null;
+
+/* ================== AUTH ================== */
+function doLogin(username, password){
+  const users = getUsers();
+  const key = username.trim().toLowerCase();
+  const user = users[key];
+  if (!user) return { ok:false, msg:'Username tidak ditemukan.' };
+  if (user.pw !== hash(password)) return { ok:false, msg:'Password salah.' };
+  localStorage.setItem(LS_SESSION, key);
+  currentUser = key;
+  return { ok:true };
+}
+
+function doRegister(username, password, confirm){
+  const key = username.trim().toLowerCase();
+  if (key.length < 3) return { ok:false, msg:'Username minimal 3 karakter.' };
+  if (!/^[a-z0-9_]+$/.test(key)) return { ok:false, msg:'Username hanya boleh huruf, angka, dan underscore.' };
+  if (password.length < 6) return { ok:false, msg:'Password minimal 6 karakter.' };
+  if (password !== confirm) return { ok:false, msg:'Konfirmasi password tidak sama.' };
+
+  const users = getUsers();
+  if (users[key]) return { ok:false, msg:'Username sudah terdaftar, silakan masuk.' };
+
+  users[key] = {
+    pw: hash(password),
+    display: username.trim(),
+    role: 'buyer',
+    joined: Date.now()
+  };
+  saveUsers(users);
+  localStorage.setItem(LS_SESSION, key);
+  currentUser = key;
+  return { ok:true };
+}
+
+function doChangePassword(oldPw, newPw, confirm){
+  const users = getUsers();
+  const user = users[currentUser];
+  if (!user) return { ok:false, msg:'Sesi tidak valid.' };
+  if (user.pw !== hash(oldPw)) return { ok:false, msg:'Password lama salah.' };
+  if (newPw.length < 6) return { ok:false, msg:'Password baru minimal 6 karakter.' };
+  if (newPw !== confirm) return { ok:false, msg:'Konfirmasi password tidak sama.' };
+  if (newPw === oldPw) return { ok:false, msg:'Password baru harus berbeda dari yang lama.' };
+
+  user.pw = hash(newPw);
+  saveUsers(users);
+  return { ok:true, msg:'Password berhasil diubah.' };
+}
+
+/* ================== VIEW ================== */
+function showAuth(){
+  document.getElementById('mainView').classList.add('hidden');
+  document.getElementById('authView').classList.remove('hidden');
+  setMsg('authMsg', '');
+  document.getElementById('loginForm').reset();
+  document.getElementById('registerForm').reset();
+  window.scrollTo(0, 0);
+}
+
+function showMain(){
+  const users = getUsers();
+  const user = users[currentUser];
+  if (!user){ showAuth(); return; }
+
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('mainView').classList.remove('hidden');
+
+  const display = user.display || currentUser;
+  document.getElementById('avatar').textContent = display.charAt(0).toUpperCase();
+  document.getElementById('uname').textContent = display;
+  document.getElementById('urole').textContent = user.role === 'developer' ? 'DEVELOPER / ADMIN' : 'MEMBER';
+
+  const devPanel = document.getElementById('devPanel');
+  devPanel.classList.toggle('hidden', user.role !== 'developer');
+  if (user.role === 'developer') renderDevPanel();
+
+  renderCountries();
+  window.scrollTo(0, 0);
+}
+
+function renderDevPanel(){
+  const users = getUsers();
+  const rows = Object.entries(users).map(([key, u]) => `
+    <div class="user-row">
+      <span style="font-weight:500">@${key}</span>
+      <span class="urole">${u.role === 'developer' ? 'DEVELOPER' : 'MEMBER'}</span>
+    </div>
+  `).join('');
+  document.getElementById('userList').innerHTML = rows;
+}
+
+/* ================== PRODUK ================== */
+function renderCountries(){
+  const grid = document.getElementById('countryGrid');
+  grid.innerHTML = COUNTRIES.map(c => `
+    <button class="country-card" data-id="${c.id}" type="button">
+      <span class="flag">${c.flag}</span>
+      <span class="cname">${c.name}</span>
+      <span class="stock">Stok ${c.stock}</span>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.country-card').forEach(btn => {
+    btn.onclick = () => openOrderModal(btn.dataset.id);
+  });
+}
+
+function openOrderModal(countryId){
+  selectedCountry = COUNTRIES.find(c => c.id === countryId);
+  if (!selectedCountry) return;
+  selectedPkg = PACKAGES[2]; // default 30 hari
+
+  document.getElementById('mFlag').textContent = selectedCountry.flag;
+  document.getElementById('mName').textContent = selectedCountry.name;
+  document.getElementById('mStock').textContent = 'Stok tersedia: ' + selectedCountry.stock;
+
+  renderPackages();
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function renderPackages(){
+  const list = document.getElementById('pkgList');
+  list.innerHTML = PACKAGES.map(p => `
+    <div class="pkg ${p.id === selectedPkg.id ? 'sel' : ''}" data-id="${p.id}">
+      <div>
+        <div class="pkg-name">${p.name}</div>
+        <div class="pkg-note">${p.note}</div>
+      </div>
+      <div class="pkg-price">${rupiah(p.price)}</div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.pkg').forEach(el => {
+    el.onclick = () => {
+      selectedPkg = PACKAGES.find(p => p.id === el.dataset.id);
+      renderPackages();
+    };
+  });
+}
+
+function orderNow(){
+  if (!selectedCountry || !selectedPkg) return;
+  const users = getUsers();
+  const user = users[currentUser] || {};
+  const display = user.display || currentUser;
+
+  const text =
+`Halo Admin, saya mau order NOKOS.
+
+Username: ${display}
+Negara: ${selectedCountry.name} ${selectedCountry.flag}
+Paket: ${selectedPkg.name}
+Harga: ${rupiah(selectedPkg.price)}
+
+Mohon diproses ya, terima kasih.`;
+
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+/* ================== EVENT ================== */
+document.getElementById('tabLogin').onclick = () => {
+  document.getElementById('tabLogin').classList.add('active');
+  document.getElementById('tabRegister').classList.remove('active');
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+  setMsg('authMsg', '');
+};
+
+document.getElementById('tabRegister').onclick = () => {
+  document.getElementById('tabRegister').classList.add('active');
+  document.getElementById('tabLogin').classList.remove('active');
+  document.getElementById('registerForm').classList.remove('hidden');
+  document.getElementById('loginForm').classList.add('hidden');
+  setMsg('authMsg', '');
+};
+
+document.getElementById('loginForm').onsubmit = (e) => {
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p){ setMsg('authMsg', 'Username dan password wajib diisi.', 'err'); return; }
+
+  const res = doLogin(u, p);
+  if (!res.ok){ setMsg('authMsg', res.msg, 'err'); return; }
+  setMsg('authMsg', '');
+  showMain();
+  toast('Berhasil masuk. Selamat datang!');
+};
+
+document.getElementById('registerForm').onsubmit = (e) => {
+  e.preventDefault();
+  const u = document.getElementById('regUser').value;
+  const p = document.getElementById('regPass').value;
+  const c = document.getElementById('regPass2').value;
+  const res = doRegister(u, p, c);
+  if (!res.ok){ setMsg('authMsg', res.msg, 'err'); return; }
+  setMsg('authMsg', '');
+  showMain();
+  toast('Akun berhasil dibuat!');
+};
+
+document.getElementById('btnLogout').onclick = () => {
+  localStorage.removeItem(LS_SESSION);
+  currentUser = null;
+  showAuth();
+  toast('Kamu telah keluar.');
+};
+
+document.getElementById('btnPw').onclick = () => {
+  document.getElementById('pwForm').reset();
+  setMsg('pwMsg', '');
+  document.getElementById('pwModal').classList.add('open');
+};
+
+document.getElementById('pwForm').onsubmit = (e) => {
+  e.preventDefault();
+  const oldPw = document.getElementById('pwOld').value;
+  const newPw = document.getElementById('pwNew').value;
+  const newPw2 = document.getElementById('pwNew2').value;
+
+  const res = doChangePassword(oldPw, newPw, newPw2);
+  if (!res.ok){ setMsg('pwMsg', res.msg, 'err'); return; }
+
+  setMsg('pwMsg', res.msg, 'ok');
+  document.getElementById('pwForm').reset();
+  setTimeout(() => {
+    document.getElementById('pwModal').classList.remove('open');
+    setMsg('pwMsg', '');
+    toast('Password berhasil diubah.');
+  }, 900);
+};
+
+document.getElementById('btnOrder').onclick = orderNow;
+
+/* Tutup modal */
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
+});
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape'){
+    document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+/* ================== INIT ================== */
+(function init(){
+  seed();
+
+  const session = localStorage.getItem(LS_SESSION);
+  const users = getUsers();
+
+  if (session && users[session]){
+    currentUser = session;
+    showMain();
+  } else {
+    showAuth();
+  }
+})();
+</script>
+</body>
+</html>
